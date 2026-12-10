@@ -1,0 +1,80 @@
+{
+  "url": "https://storage.googleapis.com/cloud-samples-data/speech/commercial_mono.wav",
+  "text": "Okay, I'm here. Hi, I'd like to buy a Chromecast and I was wondering whether you could help me with that. Certainly, which color would you like? We have blue, black and red. Let's get the black one. Okay, great. Would you like the new Chromecast Ultra model or the regular Chromecast? Regular Chromecast is fine. okay sure would you like to ship it regular or express express please terrific it's on the way thank you very much thank you bye",
+  "language": "en",
+  "duration_s": 45.3,
+  "source_duration_s": 45.3,
+  "start_time_s": 0,
+  "end_time_s": 45.3,
+  "engine": "groq/whisper-large-v3",
+  "segments": [
+    {
+      "t0": 0,
+      "t1": 3,
+      "text": "Okay, I'm here."
+    },
+    {
+      "t0": 3,
+      "t1": 9,
+      "text": "Hi, I'd like to buy a Chromecast and I was wondering whether you could help me with that."
+    },
+    {
+      "t0": 9,
+      "t1": 14,
+      "text": "Certainly, which color would you like? We have blue, black and red."
+    },
+    {
+      "t0": 14,
+      "t1": 17,
+      "text": "Let's get the black one."
+    },
+    {
+      "t0": 17,
+      "t1": 24,
+      "text": "Okay, great. Would you like the new Chromecast Ultra model or the regular Chromecast?"
+    },
+    {
+      "t0": 24,
+      "t1": 27,
+      "text": "Regular Chromecast is fine."
+    },
+    {
+      "t0": 27,
+      "t1": 38.3,
+      "text": "okay sure would you like to ship it regular or express express please terrific it's on the way"
+    },
+    {
+      "t0": 38.3,
+      "t1": 42.66,
+      "text": "thank you very much thank you bye"
+    }
+  ],
+  "srt": "1\n00:00:00,000 --> 00:00:03,000\nOkay, I'm here.\n\n2\n00:00:03,000 --> 00:00:09,000\nHi, I'd like to buy a Chromecast and I was\nwondering whether you could help me with\nthat.\n\n3\n00:00:09,000 --> 00:00:14,000\nCertainly, which color would you like? We\nhave blue, black and red.\n\n4\n00:00:14,000 --> 00:00:17,000\nLet's get the black one.\n\n5\n00:00:17,000 --> 00:00:24,000\nOkay, great. Would you like the new\nChromecast Ultra model or the regular\nChromecast?\n\n6\n00:00:24,000 --> 00:00:27,000\nRegular Chromecast is fine.\n\n7\n00:00:27,000 --> 00:00:38,300\nokay sure would you like to ship it\nregular or express express please terrific\nit's on the way\n\n8\n00:00:38,300 --> 00:00:42,660\nthank you very much thank you bye\n",
+  "vtt": "WEBVTT\n\n00:00:00.000 --> 00:00:03.000\nOkay, I'm here.\n\n00:00:03.000 --> 00:00:09.000\nHi, I'd like to buy a Chromecast and I was\nwondering whether you could help me with\nthat.\n\n00:00:09.000 --> 00:00:14.000\nCertainly, which color would you like? We\nhave blue, black and red.\n\n00:00:14.000 --> 00:00:17.000\nLet's get the black one.\n\n00:00:17.000 --> 00:00:24.000\nOkay, great. Would you like the new\nChromecast Ultra model or the regular\nChromecast?\n\n00:00:24.000 --> 00:00:27.000\nRegular Chromecast is fine.\n\n00:00:27.000 --> 00:00:38.300\nokay sure would you like to ship it\nregular or express express please terrific\nit's on the way\n\n00:00:38.300 --> 00:00:42.660\nthank you very much thank you bye\n",
+  "transcript_llm": "Okay, I'm here.\nHi, I'd like to buy a Chromecast and I was wondering whether you could help me with that.\nCertainly, which color would you like? We have blue, black and red.\nLet's get the black one.\nOkay, great. Would you like the new Chromecast Ultra model or the regular Chromecast?\nRegular Chromecast is fine.\nokay sure would you like to ship it regular or express express please terrific it's on the way\nthank you very much thank you bye",
+  "paragraphs": [
+    {
+      "start_s": 0,
+      "end_s": 42.66,
+      "text": "Okay, I'm here. Hi, I'd like to buy a Chromecast and I was wondering whether you could help me with that. Certainly, which color would you like? We have blue, black and red. Let's get the black one. Okay, great. Would you like the new Chromecast Ultra model or the regular Chromecast? Regular Chromecast is fine. okay sure would you like to ship it regular or express express please terrific it's on the way thank you very much thank you bye"
+    }
+  ],
+  "usage": {
+    "minutes": 1,
+    "diarized": false,
+    "platform_fetch": false
+  },
+  "billing": {
+    "status": "paid",
+    "stop": false,
+    "events": [
+      {
+        "event": "audio-minute",
+        "requested_count": 1,
+        "charged_count": 1,
+        "state": "confirmed",
+        "limit_reached": false
+      }
+    ]
+  }
+}

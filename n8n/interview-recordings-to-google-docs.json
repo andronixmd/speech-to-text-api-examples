@@ -1,0 +1,527 @@
+{
+  "name": "Transcribe interview recordings to speaker-labelled Google Docs with Apify",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Transcribe interview recordings to speaker-labelled Google Docs\n\n### How it works\nFor anyone who records interviews, meetings or podcasts. Submit a public audio or video URL in the form. The workflow transcribes it with the Apify **Speech to Text** Actor (`andronixmd/speech-to-text-transcriber`) with speaker labels, a summary, chapters and action items, waits for the run to finish, and creates one new Google Doc containing:\n- a 2-4 sentence summary\n- action items, each with the quoted moment it comes from\n- chapters with start times\n- the full transcript with timestamps and speaker labels (S1, S2, ...)\n\nIf the run fails, or the spending cap stops it early, the workflow stops with an error instead of writing a partial document.\n\n### Setup\n1. In Apify, copy your API token (Settings > API & Integrations). In n8n, create a **Header Auth** credential with name `Authorization` and value `Bearer <your token>`, and select it in the three Apify HTTP nodes.\n2. Connect a **Google Docs OAuth2** credential in both Google Docs nodes. Its Google Cloud project needs both the Google Docs API and the Google Drive API enabled.\n3. In **Set your options**, set the Drive folder ID (`default` = My Drive) and the per-run spending cap in USD.\n4. Click **Execute workflow**, submit the test form with a short recording, then open the new Doc.\n\n### Cost and limits\nPay per use on Apify, from $0.02 per started audio minute with speaker labels, plus $0.015 for the analysis and $0.005 per run: about $0.22 for a 10-minute MP3. Video-platform links add $0.02. Speakers are labelled, not named. In long recordings that are split into 10-minute parts, the labels restart in each part, and the Doc says so.",
+        "height": 720,
+        "width": 540,
+        "color": 1
+      },
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        -20
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1. Collect the recording\nForm input plus the values you set once: Drive folder and spending cap.",
+        "height": 300,
+        "width": 760,
+        "color": 7
+      },
+      "name": "Section 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -20
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. Transcribe on Apify\nStarts one run, then checks its status every 15 seconds until it ends.",
+        "height": 300,
+        "width": 1000,
+        "color": 7
+      },
+      "name": "Section 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        780,
+        -20
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3. Stop on failure\nA failed, aborted or timed-out run ends here. Inspect it in Apify before retrying.",
+        "height": 260,
+        "width": 500,
+        "color": 7
+      },
+      "name": "Section 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        780,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 4. Write the Google Doc\nReads the full result, formats it and creates one new Doc per recording.",
+        "height": 260,
+        "width": 1000,
+        "color": 7
+      },
+      "name": "Section 4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1300,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "Transcribe a recording",
+        "formDescription": "Paste a public audio or video URL. A new Google Doc with the transcript, summary and action items will appear in your Drive in a few minutes.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Recording URL",
+              "placeholder": "https://example.com/interview.mp3",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Document title (optional)",
+              "placeholder": "Interview with ..."
+            },
+            {
+              "fieldLabel": "Language (optional)",
+              "placeholder": "en, de, pt-BR ... leave empty to detect"
+            }
+          ]
+        },
+        "responseMode": "onReceived",
+        "options": {
+          "respondWithOptions": {
+            "values": {
+              "formSubmittedText": "Got it. Your Google Doc will be ready in a few minutes."
+            }
+          }
+        }
+      },
+      "name": "Submit recording",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.3,
+      "position": [
+        60,
+        100
+      ],
+      "webhookId": "7c1d9a52-3f0e-4b8e-9d55-2a6f4c1e8b30"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "folder",
+              "name": "driveFolderId",
+              "value": "default",
+              "type": "string"
+            },
+            {
+              "id": "budget",
+              "name": "maxTotalChargeUsd",
+              "value": 1,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Set your options",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        300,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Validate the form input and build the Actor input.\nconst form = $('Submit recording').first().json;\nconst opts = $('Set your options').first().json;\nconst url = String(form['Recording URL'] || '').trim();\nif (!/^https:\\/\\/\\S+$/i.test(url)) throw new Error('Enter a public https:// audio or video URL.');\nconst language = String(form['Language (optional)'] || '').trim();\nconst title = String(form['Document title (optional)'] || '').trim()\n  || 'Transcript ' + new Date().toISOString().slice(0, 16).replace('T', ' ');\nconst input = { urls: [url], timestamps: 'segment', diarize: true, summarize: true, chapters: true, actionItems: true };\n// The Actor rejects an empty language string, so only send a real hint.\nif (language) input.language = language;\nreturn [{ json: { input, title, folderId: opts.driveFolderId || 'default', maxTotalChargeUsd: opts.maxTotalChargeUsd } }];"
+      },
+      "name": "Prepare Actor input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        540,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/andronixmd~speech-to-text-transcriber/runs",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "maxTotalChargeUsd",
+              "value": "={{ $json.maxTotalChargeUsd }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.input }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "name": "Start transcription run",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        820,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 15
+      },
+      "name": "Wait 15 seconds",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1040,
+        100
+      ],
+      "webhookId": "2b8e6f1a-9c4d-4e7b-a1f3-5d0c8e9b7a62"
+    },
+    {
+      "parameters": {
+        "url": "={{ 'https://api.apify.com/v2/actor-runs/' + $('Start transcription run').first().json.data.id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "name": "Get run status",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1260,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const run = $input.first().json.data;\nconst known = ['READY', 'RUNNING', 'SUCCEEDED', 'FAILED', 'ABORTING', 'ABORTED', 'TIMING-OUT', 'TIMED-OUT'];\nif (!run || !known.includes(run.status)) throw new Error('Unexpected Apify run status');\nconst finished = ['SUCCEEDED', 'FAILED', 'ABORTED', 'TIMED-OUT'].includes(run.status);\n// 240 checks x 15 s = 1 hour. Stop polling, but leave the run alone.\nif (!finished && $runIndex >= 240) throw new Error('Still running after 1 hour. Check the run in Apify before starting another one.');\nreturn [{ json: { id: run.id, status: run.status, defaultKeyValueStoreId: run.defaultKeyValueStoreId, finished, succeeded: run.status === 'SUCCEEDED' } }];"
+      },
+      "name": "Check run status",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1480,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "finished",
+              "leftValue": "={{ $json.finished }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "Run finished?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1700,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "succeeded",
+              "leftValue": "={{ $json.succeeded }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "Run succeeded?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        840,
+        500
+      ]
+    },
+    {
+      "parameters": {
+        "errorMessage": "={{ 'The Apify run ended with status ' + $json.status + '. Open https://console.apify.com/actors/runs/' + $json.id + ' to see why before retrying.' }}"
+      },
+      "name": "Stop: run failed",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        1080,
+        540
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ 'https://api.apify.com/v2/key-value-stores/' + $json.defaultKeyValueStoreId + '/records/item-000-result' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "name": "Get full result",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1380,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Turn the Actor result into plain text for the Google Doc.\nconst record = $input.first().json;\nconst r = record.value ?? record;\nif (!r || r.error || r.billing?.stop || typeof r.text !== 'string') {\n  const reason = r?.error ? JSON.stringify(r.error) : r?.billing?.stop ? 'the spending cap was reached' : 'no transcript was returned';\n  throw new Error('Incomplete transcription: ' + reason + '. Inspect the Apify run before retrying.');\n}\nconst time = (s) => {\n  if (typeof s !== 'number') return '?';\n  s = Math.floor(s);\n  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = String(s % 60).padStart(2, '0');\n  return h ? `${h}:${String(m).padStart(2, '0')}:${sec}` : `${m}:${sec}`;\n};\nconst lines = [];\nlines.push(`Source: ${r.url}`, `Language: ${r.language || 'unknown'} | Duration: ${time(r.duration_s)}`);\nif (r.speaker_scope === 'chunk') {\n  lines.push('Note: this recording was processed in 10-minute parts and speaker labels restart in each part.');\n}\nlines.push('', 'SUMMARY', r.summary || '(no summary returned)');\nlines.push('', 'ACTION ITEMS');\nconst tasks = r.action_items || [];\nif (!tasks.length) lines.push('(none found)');\nfor (const task of tasks) {\n  const extra = [task.assignee && `owner: ${task.assignee}`, task.due_text && `due: ${task.due_text}`].filter(Boolean).join(', ');\n  const ev = (task.evidence || [])[0];\n  lines.push(`- ${task.text}${extra ? ` (${extra})` : ''}${ev ? ` [${time(ev.start_s)} \"${ev.text}\"]` : ''}`);\n}\nlines.push('', 'CHAPTERS');\nconst chapters = r.chapters || [];\nif (!chapters.length) lines.push('(none returned)');\nfor (const c of chapters) lines.push(`[${time(c.start_s)}] ${c.title}`);\nlines.push('', 'TRANSCRIPT');\nconst paragraphs = r.paragraphs || [];\nif (paragraphs.length) {\n  for (const p of paragraphs) lines.push(`[${time(p.start_s)}] ${p.speaker ? p.speaker + ': ' : ''}${p.text}`);\n} else {\n  lines.push(r.transcript_llm || r.text);\n}\nreturn [{ json: { text: lines.join('\\n') + '\\n' } }];"
+      },
+      "name": "Format document text",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1600,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "folderId": "={{ $('Prepare Actor input').first().json.folderId }}",
+        "title": "={{ $('Prepare Actor input').first().json.title }}"
+      },
+      "name": "Create Google Doc",
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        1820,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentURL": "={{ $json.id }}",
+        "actionsUi": {
+          "actionFields": [
+            {
+              "action": "insert",
+              "text": "={{ $('Format document text').first().json.text }}"
+            }
+          ]
+        }
+      },
+      "name": "Write transcript to Doc",
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        2040,
+        480
+      ]
+    }
+  ],
+  "connections": {
+    "Submit recording": {
+      "main": [
+        [
+          {
+            "node": "Set your options",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set your options": {
+      "main": [
+        [
+          {
+            "node": "Prepare Actor input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Actor input": {
+      "main": [
+        [
+          {
+            "node": "Start transcription run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start transcription run": {
+      "main": [
+        [
+          {
+            "node": "Wait 15 seconds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 15 seconds": {
+      "main": [
+        [
+          {
+            "node": "Get run status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get run status": {
+      "main": [
+        [
+          {
+            "node": "Check run status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check run status": {
+      "main": [
+        [
+          {
+            "node": "Run finished?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run finished?": {
+      "main": [
+        [
+          {
+            "node": "Run succeeded?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait 15 seconds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run succeeded?": {
+      "main": [
+        [
+          {
+            "node": "Get full result",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop: run failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get full result": {
+      "main": [
+        [
+          {
+            "node": "Format document text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format document text": {
+      "main": [
+        [
+          {
+            "node": "Create Google Doc",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Google Doc": {
+      "main": [
+        [
+          {
+            "node": "Write transcript to Doc",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "executionTimeout": 3900
+  },
+  "active": false,
+  "tags": []
+}
