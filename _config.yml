@@ -1,0 +1,25 @@
+title: Speech to Text API examples
+description: >-
+  Runnable Python, Node.js and curl examples and short guides for turning audio and video
+  into text, SRT/VTT subtitles and speaker-labelled transcripts with one API call.
+url: https://andronixmd.github.io
+baseurl: /speech-to-text-api-examples
+lang: en
+theme: minima
+plugins:
+  - jekyll-seo-tag
+  - jekyll-sitemap
+header_pages:
+  - docs/speaker-diarization-api.md
+  - docs/transcribe-podcast-rss-feed.md
+  - docs/transcribe-google-drive-dropbox-audio.md
+  - docs/transcribe-local-audio-file.md
+# The code folders stay on GitHub; the site holds only the guides.
+exclude:
+  - README.md
+  - LICENSE
+  - node
+  - python
+  - curl
+  - n8n
+  - sample-output

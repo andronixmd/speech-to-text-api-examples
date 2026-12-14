@@ -29,6 +29,15 @@ What you can send:
 Without an argument, the URL examples transcribe a public 45-second sample recording, so
 you can run them as they are.
 
+## Guides
+
+Short how-to pages, also on the [project site](https://andronixmd.github.io/speech-to-text-api-examples/):
+
+- [Speaker diarization API: transcribe audio with speaker labels](docs/speaker-diarization-api.md)
+- [Transcribe a podcast RSS feed to text](docs/transcribe-podcast-rss-feed.md)
+- [Transcribe audio or video from a Google Drive or Dropbox link](docs/transcribe-google-drive-dropbox-audio.md)
+- [Transcribe a local audio or video file without a public link](docs/transcribe-local-audio-file.md)
+
 ## Quick start
 
 1. Create a free [Apify account](https://console.apify.com/sign-up). The Free plan includes
@@ -75,6 +84,80 @@ run = client.actor("andronixmd/speech-to-text-transcriber").call(
 for item in client.dataset(run.default_dataset_id).iterate_items():
     print(item["text"])
 ```
+
+## Use it from AI agents (MCP)
+
+Apify's MCP server turns the Actor into a tool that Claude, Codex, Cursor, ChatGPT and
+other MCP clients can call. The `tools` parameter limits the server to this Actor:
+
+```text
+https://mcp.apify.com/?tools=andronixmd/speech-to-text-transcriber
+```
+
+Each call starts a paid run, so ask the agent to set a spending cap
+(`maxTotalChargeUsd`) and to keep the list of links short. Most clients sign in to Apify
+with OAuth in the browser. Where a client takes a header instead, send your token as
+`Authorization: Bearer <APIFY_TOKEN>`.
+
+**Claude Code**
+
+```bash
+claude mcp add --transport http apify "https://mcp.apify.com/?tools=andronixmd/speech-to-text-transcriber"
+# or with a token instead of OAuth:
+claude mcp add --transport http apify "https://mcp.apify.com/?tools=andronixmd/speech-to-text-transcriber" \
+  --header "Authorization: Bearer $APIFY_TOKEN"
+```
+
+**OpenAI Codex** (`~/.codex/config.toml`)
+
+```toml
+[mcp_servers.apify]
+url = "https://mcp.apify.com/?tools=andronixmd/speech-to-text-transcriber"
+bearer_token_env_var = "APIFY_TOKEN"
+```
+
+Without the `bearer_token_env_var` line, run `codex mcp login apify` to sign in with OAuth.
+
+**Cursor** (`.cursor/mcp.json`)
+
+```json
+{
+  "mcpServers": {
+    "apify": {
+      "type": "http",
+      "url": "https://mcp.apify.com/?tools=andronixmd/speech-to-text-transcriber",
+      "headers": { "Authorization": "Bearer ${env:APIFY_TOKEN}" }
+    }
+  }
+}
+```
+
+**VS Code with GitHub Copilot** (`.mcp.json` in the workspace root; you sign in with OAuth)
+
+```json
+{
+  "mcpServers": {
+    "apify": {
+      "type": "http",
+      "url": "https://mcp.apify.com/?tools=andronixmd/speech-to-text-transcriber"
+    }
+  }
+}
+```
+
+**Gemini CLI**
+
+```bash
+gemini mcp add --transport http apify "https://mcp.apify.com/?tools=andronixmd/speech-to-text-transcriber" \
+  -H "Authorization: Bearer $APIFY_TOKEN"
+```
+
+**Claude (claude.ai and Claude Desktop) and ChatGPT:** add a custom connector (in
+ChatGPT, a custom MCP server) with the URL above and sign in with OAuth. To change the
+tools later, remove the connector and add it again.
+
+[Apify's MCP documentation](https://docs.apify.com/mcp) has the
+current setup for each client.
 
 ## Input fields used here
 

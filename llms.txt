@@ -1,0 +1,27 @@
+# Speech to Text API examples
+
+> Runnable Python, Node.js and curl examples and short guides for the Speech to Text Actor on Apify (`andronixmd/speech-to-text-transcriber`). It turns an audio or video link, a podcast feed or an uploaded file into text, timestamps, SRT/VTT subtitles and optional speaker labels, using Whisper large-v3 and Deepgram Nova-3. Price on Apify's Free plan: $0.01 per started audio minute, $0.015 with speaker labels, $0.005 per run; failed links are free.
+
+Every call starts a paid run: always set a spending cap (`maxTotalChargeUsd`, or `max_total_charge_usd` in the Python client). Check each result's `error` field before using `text`.
+
+## Guides
+
+- [Speaker diarization API](https://andronixmd.github.io/speech-to-text-api-examples/docs/speaker-diarization-api.html): `"quality": "speakers"`, output `paragraphs[].speaker`
+- [Transcribe a podcast RSS feed](https://andronixmd.github.io/speech-to-text-api-examples/docs/transcribe-podcast-rss-feed.html): `feedUrls`, `maxItemsPerSource`, `publishedAfter`, `skipPreviouslyProcessed`
+- [Google Drive or Dropbox link](https://andronixmd.github.io/speech-to-text-api-examples/docs/transcribe-google-drive-dropbox-audio.html): single files shared with "Anyone with the link"
+- [Local file without a public link](https://andronixmd.github.io/speech-to-text-api-examples/docs/transcribe-local-audio-file.html): `files` and `filesStore`
+
+## Code
+
+- [README with input and output fields](https://github.com/andronixmd/speech-to-text-api-examples/blob/main/README.md)
+- [Python examples](https://github.com/andronixmd/speech-to-text-api-examples/tree/main/python)
+- [Node.js examples](https://github.com/andronixmd/speech-to-text-api-examples/tree/main/node)
+- [curl](https://github.com/andronixmd/speech-to-text-api-examples/blob/main/curl/transcribe.sh)
+- [Sample output](https://github.com/andronixmd/speech-to-text-api-examples/blob/main/sample-output/result.json)
+
+## Optional
+
+- [Use it from AI agents through Apify MCP](https://github.com/andronixmd/speech-to-text-api-examples#use-it-from-ai-agents-mcp): server URL `https://mcp.apify.com/?tools=andronixmd/speech-to-text-transcriber`
+- [Actor page with every input option](https://apify.com/andronixmd/speech-to-text-transcriber)
+- [Pricing](https://apify.com/andronixmd/speech-to-text-transcriber/pricing)
+- [YouTube Transcript Actor, for YouTube links](https://apify.com/andronixmd/youtube-transcript)
